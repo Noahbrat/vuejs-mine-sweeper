@@ -106,7 +106,7 @@
               }
             })
           }
-        } else if (isFlag) {
+        } else if (isFlag && !this.clicks[w][h]) {
           let flags = this.flags[w]
           flags[h] = !flags[h]
           this.flags.splice(w, 1, flags)
