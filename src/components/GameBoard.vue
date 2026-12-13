@@ -364,13 +364,13 @@
     }
     .fa-bomb {
     }
-    .fa-angry {
+    .fa-face-angry {
         color: darkred;
     }
-    .fa-smile {
+    .fa-face-smile {
         color: orange;
     }
-    .fa-grin-hearts {
+    .fa-face-grin-hearts {
         color: orangered;
     }
     .flag-temporary {
@@ -431,15 +431,15 @@
         filter: brightness(1.2);
     }
 
-    .theme-dark .fa-angry {
+    .theme-dark .fa-face-angry {
         color: #f56565;
     }
 
-    .theme-dark .fa-smile {
+    .theme-dark .fa-face-smile {
         color: #ed8936;
     }
 
-    .theme-dark .fa-grin-hearts {
+    .theme-dark .fa-face-grin-hearts {
         color: #f6ad55;
     }
 
