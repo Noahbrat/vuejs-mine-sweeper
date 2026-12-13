@@ -1,10 +1,21 @@
 <template>
     <div class="board-container">
-        <span v-if="settings.showMineCount" class="mine-count">{{remainingMines.toString().padStart(3, '0')}}</span>
-        <span v-if="settings.showTimer" class="time">{{gameTime.toString().padStart(3, '0')}}</span>
-        <font-awesome-icon @click="newGame" :icon="smiley" class="butz" />
-        <font-awesome-icon @click="flagToggle" :icon="flagOrMine" class="butz"
-                           :class="flagIconClass" />
+        <div class="board-header">
+            <!-- Hidden counters keep their space so the buttons stay centred -->
+            <span class="counter mine-count" :class="{ 'counter-hidden': !settings.showMineCount }">{{remainingMines.toString().padStart(3, '0')}}</span>
+            <div class="header-buttons">
+                <button type="button" class="face-btn" @click="newGame"
+                        aria-label="New game" title="New game">
+                    <font-awesome-icon :icon="smiley" />
+                </button>
+                <button type="button" class="face-btn flag-mode-btn" :class="{ active: isFlagging }"
+                        :aria-pressed="isFlagging ? 'true' : 'false'" @click="flagToggle"
+                        aria-label="Flag mode" title="Flag mode: taps place flags instead of digging">
+                    <font-awesome-icon :icon="flagOrMine" :class="flagIconClass" />
+                </button>
+            </div>
+            <span class="counter time" :class="{ 'counter-hidden': !settings.showTimer }">{{gameTime.toString().padStart(3, '0')}}</span>
+        </div>
         <table>
             <tr v-for="h in height" :key="h">
                 <Cell v-for="w in width" :key="w"
@@ -102,7 +113,7 @@
               }
             })
           }
-        } else if (isFlag) {
+        } else if (isFlag && !this.clicks[w][h]) {
           let flags = this.flags[w]
           flags[h] = !flags[h]
           this.flags.splice(w, 1, flags)
@@ -298,45 +309,72 @@
 <style scoped>
     .board-container {
         display: inline-block;
+        /* Taps are game moves: no double-tap zoom or text selection */
+        touch-action: manipulation;
+        -webkit-user-select: none;
+        user-select: none;
     }
-    table {
-        margin: auto;
-        border-spacing: 0;
-        width: 100%;
+    .board-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
     }
-    .butz {
-        width: 30px;
-        height: 30px;
-        margin: 8px 15px;
-        cursor: pointer;
-    }
-    .time {
+    .counter {
         font-family: 'Roboto Mono', monospace;
         font-size: 36px;
-        margin: -30px 10px 0;
-        display: inline-block;
-        vertical-align: text-top;
+        line-height: 1;
+    }
+    .counter-hidden {
+        visibility: hidden;
     }
     .mine-count {
-        font-family: 'Roboto Mono', monospace;
-        font-size: 36px;
-        margin: -30px 10px 0;
-        display: inline-block;
-        vertical-align: text-top;
         color: #d73027;
+    }
+    .header-buttons {
+        display: flex;
+        gap: 6px;
+    }
+    .face-btn {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #c0c0c0;
+        border: 2px outset #808080;
+        color: #2c3e50;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .face-btn:hover {
+        background: #d0d0d0;
+    }
+    .face-btn:active,
+    .flag-mode-btn.active {
+        border-style: inset;
+    }
+    .flag-mode-btn.active {
+        background: #b0b0b0;
+    }
+    .face-btn svg {
+        width: 26px;
+        height: 26px;
     }
     .fa-flag {
         color: purple;
     }
     .fa-bomb {
     }
-    .fa-angry {
+    .fa-face-angry {
         color: darkred;
     }
-    .fa-smile {
+    .fa-face-smile {
         color: orange;
     }
-    .fa-grin-hearts {
+    .fa-face-grin-hearts {
         color: orangered;
     }
     .flag-temporary {
@@ -358,13 +396,24 @@
         backdrop-filter: blur(10px);
     }
 
-    .theme-modern .butz {
+    .theme-modern .face-btn {
+        background: #fff;
+        border: 1px solid #e2e8f0;
         border-radius: 6px;
+        color: #4a5568;
         transition: all 0.2s ease;
     }
 
-    .theme-modern .butz:hover {
-        transform: scale(1.1);
+    .theme-modern .face-btn:hover {
+        background: #edf2f7;
+        transform: scale(1.05);
+    }
+
+    .theme-modern .face-btn:active,
+    .theme-modern .flag-mode-btn.active {
+        background: #e2e8f0;
+        border-color: #cbd5e0;
+        transform: none;
     }
 
     .theme-modern .time,
@@ -392,20 +441,32 @@
         padding: 4px 8px;
     }
 
-    .theme-dark .butz {
+    .theme-dark .face-btn {
+        background: #4a5568;
+        border: 2px solid #2d3748;
+        border-radius: 4px;
         color: #e2e8f0;
-        filter: brightness(1.2);
     }
 
-    .theme-dark .fa-angry {
+    .theme-dark .face-btn:hover {
+        background: #2d3748;
+    }
+
+    .theme-dark .face-btn:active,
+    .theme-dark .flag-mode-btn.active {
+        background: #1a202c;
+        border-color: #4a5568;
+    }
+
+    .theme-dark .fa-face-angry {
         color: #f56565;
     }
 
-    .theme-dark .fa-smile {
+    .theme-dark .fa-face-smile {
         color: #ed8936;
     }
 
-    .theme-dark .fa-grin-hearts {
+    .theme-dark .fa-face-grin-hearts {
         color: #f6ad55;
     }
 

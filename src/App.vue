@@ -1,6 +1,6 @@
 <template>
-  <div id="app" :class="['theme-' + gameSettings.theme]">
-    <div class="game-header">
+  <div id="app" :class="['theme-' + gameSettings.theme, { embed: isEmbed }]">
+    <div v-if="!isEmbed" class="game-header">
       <h1>Minesweeper</h1>
       <button @click="showMenu = true" class="menu-btn">
         <font-awesome-icon icon="bars" />
@@ -25,7 +25,12 @@
       </button>
     </div>
     
+    <div v-if="isEmbed" class="full-version">
+      <a :href="fullVersionUrl" target="_blank" rel="noopener">Play the full version ↗</a>
+    </div>
+
     <GameMenu 
+      v-if="!isEmbed"
       :show="showMenu" 
       @close="showMenu = false"
       @new-game="onNewGame"
@@ -39,11 +44,25 @@
 import GameBoard from './components/GameBoard.vue'
 import GameMenu from './components/Menu.vue'
 
+const BEGINNER = { name: 'Beginner', width: 9, height: 9, mines: 10 };
+
+// Read once at load: ?embed=1 renders a compact, menu-less Beginner game for iframes.
+const params = new URLSearchParams(window.location.search);
+const IS_EMBED = params.get('embed') === '1';
+
+function nonEmbedUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete('embed');
+  return url.toString();
+}
+
 export default {
   name: 'app',
   data() {
     return {
-      currentDifficulty: null,
+      isEmbed: IS_EMBED,
+      fullVersionUrl: IS_EMBED ? nonEmbedUrl() : null,
+      currentDifficulty: IS_EMBED ? BEGINNER : null,
       difficultyKey: 0,
       showMenu: false,
       gameSettings: {
@@ -80,7 +99,11 @@ export default {
     }
   },
   mounted() {
-    this.showMenu = true;
+    if (this.isEmbed) {
+      document.body.classList.add('embed');
+    } else {
+      this.showMenu = true;
+    }
     this.updateBodyTheme();
   }
 }
@@ -163,6 +186,30 @@ h1 {
 
 .start-btn:active {
   border-style: inset;
+}
+
+/* Embed mode (?embed=1): compact, no header/menu, sized for a ~360px iframe */
+#app.embed {
+  padding: 4px 0;
+}
+
+/* index.html's mount point is also #app; drop its padding so the embed fits without scrollbars */
+body.embed > #app {
+  padding: 0;
+}
+
+#app.embed .board-container h2 {
+  margin: 4px 0 0;
+  font-size: 1.2em;
+}
+
+.full-version {
+  margin-top: 6px;
+  font-size: 0.85em;
+}
+
+.full-version a {
+  color: #2c3e50;
 }
 
 /* Theme Styles */

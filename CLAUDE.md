@@ -52,6 +52,12 @@ GameBoard manages all game state through reactive data properties:
 - Classic minesweeper visual style with borders and cell states
 - Color-coded numbers using dice icons (green=1, teal=2, blue=3, etc.)
 
+### Embed mode & deployment
+- `?embed=1` (read once in `App.vue`): no header/menu, fixed Beginner game (9x9, 10 mines), compact padding, and a "Play the full version ↗" link. Built for a ~360x420 iframe on noahbratzel.com.
+- `vite.config.js` uses `base: './'` so the build works under GitHub Pages' `/vuejs-mine-sweeper/` path.
+- `.github/workflows/deploy-pages.yml` builds and deploys `dist/` to GitHub Pages on every push to `master`.
+- Touch: long-press (450ms) on a cell flags it (`Cell.vue`); the "Flag mode" button makes taps flag.
+
 ### Dependencies
 - Vue 3.5
 - FontAwesome 7 (core, solid icons, Vue 3 integration)
