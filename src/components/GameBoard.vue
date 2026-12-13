@@ -3,8 +3,12 @@
         <span v-if="settings.showMineCount" class="mine-count">{{remainingMines.toString().padStart(3, '0')}}</span>
         <span v-if="settings.showTimer" class="time">{{gameTime.toString().padStart(3, '0')}}</span>
         <font-awesome-icon @click="newGame" :icon="smiley" class="butz" />
-        <font-awesome-icon @click="flagToggle" :icon="flagOrMine" class="butz"
-                           :class="flagIconClass" />
+        <button type="button" class="flag-mode-btn" :class="{ active: isFlagging }"
+                :aria-pressed="isFlagging ? 'true' : 'false'" @click="flagToggle"
+                title="Flag mode: taps place flags instead of digging">
+            <font-awesome-icon :icon="flagOrMine" class="flag-mode-icon" :class="flagIconClass" />
+            <span>Flag mode</span>
+        </button>
         <table>
             <tr v-for="h in height" :key="h">
                 <Cell v-for="w in width" :key="w"
@@ -298,6 +302,36 @@
 <style scoped>
     .board-container {
         display: inline-block;
+        /* Taps are game moves: no double-tap zoom or text selection */
+        touch-action: manipulation;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+    .flag-mode-btn {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        margin: 4px 6px;
+        padding: 3px 6px;
+        background: #c0c0c0;
+        border: 2px outset #e0e0e0;
+        font: inherit;
+        font-size: 11px;
+        font-weight: bold;
+        line-height: 1;
+        color: #2c3e50;
+        cursor: pointer;
+        vertical-align: middle;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .flag-mode-btn.active {
+        border-style: inset;
+        background: #b0a0c8;
+    }
+    .flag-mode-icon {
+        width: 22px;
+        height: 22px;
     }
     table {
         margin: auto;
