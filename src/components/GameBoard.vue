@@ -11,7 +11,8 @@
                 <button type="button" class="face-btn flag-mode-btn" :class="{ active: isFlagging }"
                         :aria-pressed="isFlagging ? 'true' : 'false'" @click="flagToggle"
                         aria-label="Flag mode" title="Flag mode: taps place flags instead of digging">
-                    <font-awesome-icon :icon="flagOrMine" :class="flagIconClass" />
+                    <FlagIcon v-if="flagOrMine === 'flag'" :class="flagIconClass" />
+                    <MineIcon v-else />
                 </button>
             </div>
             <span class="counter time" :class="{ 'counter-hidden': !settings.showTimer }">{{gameTime.toString().padStart(3, '0')}}</span>
@@ -38,6 +39,8 @@
 
 <script>
   import Cell from './Cell.vue'
+  import FlagIcon from './icons/FlagIcon.vue'
+  import MineIcon from './icons/MineIcon.vue'
 
   export default {
     name: "GameBoard",
@@ -75,7 +78,9 @@
       }
     },
     components: {
-      Cell
+      Cell,
+      FlagIcon,
+      MineIcon,
     },
     methods: {
       setGameTime() {
@@ -307,6 +312,19 @@
 </script>
 
 <style scoped>
+    /* Classic sunken playfield around the tiles */
+    table {
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 3px solid;
+        border-color: #7b7b7b #fff #fff #7b7b7b;
+        margin: 0 auto;
+    }
+    .theme-modern table,
+    .theme-dark table {
+        border: none;
+        border-spacing: 2px;
+    }
     .board-container {
         display: inline-block;
         /* Taps are game moves: no double-tap zoom or text selection */
@@ -329,8 +347,13 @@
     .counter-hidden {
         visibility: hidden;
     }
-    .mine-count {
-        color: #d73027;
+    /* Classic red-on-black LED counters (themes below override) */
+    .counter {
+        color: #f00;
+        background: #000;
+        padding: 2px 4px;
+        border: 1px solid;
+        border-color: #7b7b7b #fff #fff #7b7b7b;
     }
     .header-buttons {
         display: flex;
@@ -363,16 +386,11 @@
         width: 26px;
         height: 26px;
     }
-    .fa-flag {
-        color: purple;
-    }
-    .fa-bomb {
-    }
     .fa-face-angry {
         color: darkred;
     }
     .fa-face-smile {
-        color: orange;
+        color: #e6c200;
     }
     .fa-face-grin-hearts {
         color: orangered;
@@ -442,6 +460,7 @@
     }
 
     .theme-dark .face-btn {
+        --ms-ink: #e2e8f0;
         background: #4a5568;
         border: 2px solid #2d3748;
         border-radius: 4px;
