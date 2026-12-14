@@ -3,11 +3,15 @@
         @touchstart.passive="onTouchStart" @touchmove.passive="onTouchMove"
         @touchend="onTouchEnd" @touchcancel="cancelLongPress"
         :class="isClass">
-        <font-awesome-icon v-if="isRevealed" :icon="display" class="game-cell" />
+        <span v-if="showNumber" class="num" :class="'n' + number">{{ number }}</span>
+        <FlagIcon v-else-if="icon === 'flag'" class="game-cell" />
+        <MineIcon v-else-if="icon === 'bomb'" class="game-cell" />
     </td>
 </template>
 
 <script>
+  import FlagIcon from './icons/FlagIcon.vue'
+  import MineIcon from './icons/MineIcon.vue'
 
   const LONG_PRESS_MS = 450;
   const MOVE_TOLERANCE_PX = 10;
@@ -23,15 +27,6 @@
         touchStartX: 0,
         touchStartY: 0,
         lastTouchAt: 0,
-        dice: [
-          "",
-          "dice-one",
-          "dice-two",
-          "dice-three",
-          "dice-four",
-          "dice-five",
-          "dice-six",
-        ]
       }
     },
     props: {
@@ -109,43 +104,67 @@
       this.cancelLongPress();
     },
     computed: {
-      isRevealed() {
-        return (this.isMine && (!this.alive || this.victory)) || this.flagged || (this.hasClicked && this.display);
+      lost() {
+        return !this.alive && !this.victory;
       },
-      display() {
-        return this.flagged ? 'flag' : (this.isMine ? (this.victory ? 'flag' : 'bomb') : this.dice[this.number]);
+      wrongFlag() {
+        return this.lost && this.flagged && !this.isMine;
+      },
+      showNumber() {
+        return this.hasClicked && !this.isMine && !this.flagged && this.number > 0;
+      },
+      icon() {
+        if (this.wrongFlag) {
+          return 'bomb';
+        }
+        if (this.flagged || (this.victory && this.isMine)) {
+          return 'flag';
+        }
+        if (this.isMine && (this.lost || this.hasClicked)) {
+          return 'bomb';
+        }
+        return null;
       },
       isClass() {
-        return (this.flagged || (this.victory && this.isMine)) ? 'flagged' : (this.hasClicked ? (this.isMine ? 'mine clicked' : 'clicked') : '');
+        if (this.wrongFlag) {
+          return 'clicked wrong-flag';
+        }
+        if (this.flagged || (this.victory && this.isMine)) {
+          return 'flagged';
+        }
+        if (this.isMine && this.lost) {
+          return this.hasClicked ? 'clicked mine' : 'clicked';
+        }
+        return this.hasClicked ? 'clicked' : '';
       }
     },
     components: {
+      FlagIcon,
+      MineIcon,
     },
   }
 </script>
 
 <style scoped>
     .game-cell {
-        width: 22px;
-        height: 22px;
-        margin-top: 2px;
+        width: 20px;
+        height: 20px;
+        vertical-align: middle;
     }
-    tr:first-child td {
-        border-top: solid 1px slategray;
-    }
-    td:first-child {
-        border-left: solid 1px slategray;
-    }
+    /* Classic look: raised bevelled tiles that flatten when revealed */
     td {
+        box-sizing: border-box;
         width: 30px;
         height: 30px;
-        background-color: #ccc;
+        min-width: 30px;
+        background-color: #c0c0c0;
         vertical-align: middle;
         text-align: center;
         cursor: pointer;
         padding: 0;
-        border-bottom: solid 1px slategray;
-        border-right: solid 1px slategray;
+        border-style: solid;
+        border-width: 3px;
+        border-color: #fff #7b7b7b #7b7b7b #fff;
         /* No iOS callout, text selection or tap flash on long-press */
         -webkit-touch-callout: none;
         -webkit-user-select: none;
@@ -153,34 +172,37 @@
         -webkit-tap-highlight-color: transparent;
     }
     td.clicked {
-        border-bottom: inset 1px darkslategray;
-        border-right: inset 1px darkslategray;
-        background-color: #aaa;
+        border-width: 1px 0 0 1px;
+        border-color: #7b7b7b;
+        cursor: default;
     }
     td.mine {
-        background-color: red;
+        background-color: #f00;
     }
-    .flagged {
-        color: purple;
+    td.wrong-flag {
+        position: relative;
     }
-    .fa-dice-one {
-        color: green;
+    td.wrong-flag::after {
+        content: "\2715";
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #f00;
+        font: bold 22px/1 Arial, sans-serif;
     }
-    .fa-dice-two {
-        color: teal;
+    .num {
+        font: bold 18px/1 Tahoma, Verdana, Arial, sans-serif;
     }
-    .fa-dice-three {
-        color: blue;
-    }
-    .fa-dice-four {
-        color: blueviolet;
-    }
-    .fa-dice-five {
-        color: rebeccapurple;
-    }
-    .fa-dice-six {
-        color: mediumvioletred;
-    }
+    .n1 { color: #0000ff; }
+    .n2 { color: #008000; }
+    .n3 { color: #ff0000; }
+    .n4 { color: #000080; }
+    .n5 { color: #800000; }
+    .n6 { color: #008080; }
+    .n7 { color: #000000; }
+    .n8 { color: #808080; }
 
     /* Theme-specific Cell styles */
     .theme-modern td {
@@ -225,31 +247,22 @@
         border: 1px solid #c53030;
     }
 
-    .theme-dark .flagged {
-        color: #d53f8c;
+    /* Light ink so the mine and flag pole stand out on dark tiles */
+    .theme-dark td {
+        --ms-ink: #e2e8f0;
+        --ms-flag: #fc8181;
+    }
+    .theme-dark td.mine {
+        --ms-ink: #1a202c;
     }
 
-    .theme-dark .fa-dice-one {
-        color: #48bb78;
-    }
-
-    .theme-dark .fa-dice-two {
-        color: #38b2ac;
-    }
-
-    .theme-dark .fa-dice-three {
-        color: #4299e1;
-    }
-
-    .theme-dark .fa-dice-four {
-        color: #9f7aea;
-    }
-
-    .theme-dark .fa-dice-five {
-        color: #ed64a6;
-    }
-
-    .theme-dark .fa-dice-six {
-        color: #f687b3;
-    }
+    /* Lighter number palette so digits read on the dark revealed tiles */
+    .theme-dark .n1 { color: #63b3ed; }
+    .theme-dark .n2 { color: #68d391; }
+    .theme-dark .n3 { color: #fc8181; }
+    .theme-dark .n4 { color: #b794f4; }
+    .theme-dark .n5 { color: #f6ad55; }
+    .theme-dark .n6 { color: #4fd1c5; }
+    .theme-dark .n7 { color: #e2e8f0; }
+    .theme-dark .n8 { color: #a0aec0; }
 </style>
